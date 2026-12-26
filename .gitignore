@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.secrets/
+data/
+config.json
+probe-report.txt
+node_modules/
+.claude/settings.local.json
+.env

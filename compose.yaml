@@ -1,0 +1,26 @@
+# docker compose up -d, then open http://localhost:8722
+# To use it from other devices, copy .env.example to .env and fill it in.
+services:
+  r2log:
+    build: .
+    image: r2log
+    container_name: r2log
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${R2LOG_LISTEN:-127.0.0.1}:${R2LOG_PORT:-8722}:8722"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      R2LOG_LISTEN: ${R2LOG_LISTEN:-}
+      R2LOG_HOSTS: ${R2LOG_HOSTS:-}
+      R2LOG_PASSWORD: ${R2LOG_PASSWORD:-}
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
+    name: r2log-data

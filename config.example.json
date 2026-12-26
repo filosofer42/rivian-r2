@@ -1,0 +1,25 @@
+{
+  "home_price_per_kwh": null,
+  "currency": "USD",
+  "charging_efficiency": 0.8,
+  "gas_prices": [
+    {
+      "from": "2026-01-01",
+      "price": 3.25
+    }
+  ],
+  "gas_cars": [
+    {
+      "name": "Hybrid",
+      "mpg": 50
+    },
+    {
+      "name": "Pickup",
+      "mpg": 20
+    }
+  ],
+  "weather": false,
+  "mileage_goal": null,
+  "time_of_use": null,
+  "place": null
+}

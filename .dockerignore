@@ -1,0 +1,9 @@
+# Only what the image needs, so private files can't end up in it
+*
+!requirements.txt
+!probe.py
+!r2log
+!web
+web/*
+!web/dist
+**/__pycache__

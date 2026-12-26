@@ -1,0 +1,222 @@
+/* The R2 look. Everything here applies only while it is chosen; style.css is the boring version. */
+@font-face { font-family: Hanken; src: url('/hanken.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root[data-theme='r2'] {
+  color-scheme: light;
+  --bezel: #0c0d0e; --screen: #e4e5e6; --well: #d9dadc; --amber: #ffac00;
+  --dash: #3b3c3e; --felt: #393633; --copper: #8a5a41; --seat: #cfcfcc;
+  --page: #e4e5e6; --surface: #f3f3f4; --ink: #17191b; --muted: #5b6064; --line: #d6d8da; --series: #00809c; --track: var(--well);
+  --plate: #d3d1cd; --on-ink: #fff; --field: #fff;
+  --s-drive: #00809c; --s-charge: #62cf55; --s-climate: #d9431a; --s-plug: #a8d3a3; --s-awake: #83898d; --s-asleep: #b9bdc0;
+}
+/* After dark, colors taken from photos of this car's screen at night */
+:root[data-theme='r2'][data-night] {
+  color-scheme: dark;
+  --bezel: #020203; --screen: #2a3033; --well: #60666a; --surface: #43484b; --plate: #6b6765; --field: #2a3033;
+  --ink: #fff; --on-ink: #17191b; --muted: #c9cdcf; --line: #5b6165; --series: #2fb4ff;
+  --dash: #17181a; --felt: #121211; --copper: #4a3125;
+  --s-drive: #2fb4ff; --s-charge: #7bdc62; --s-climate: #f2603c; --s-plug: #4f8a5a; --s-awake: #b4b9bc; --s-asleep: #7d8488;
+}
+[data-theme='r2'][data-night] {
+  & body { background: #121211; }
+  & .cabin { background: linear-gradient(#1d1e20, var(--dash) 130px, #0d0e0f var(--edge), var(--felt) var(--edge)); }
+  & .birch, & .vent { filter: brightness(0.3); }
+  & .display { box-shadow: 0 0 90px #aebcc426; }
+  & .notes, & .tile.charge, & .tile.heat { color: #17191b; }
+  & .lock, & .dock .choices button[aria-pressed='true'] { background: #cfccc6; }
+  & .lock { color: #17191b; }
+  & .lock.unlocked { background: var(--amber); }
+}
+[data-theme='r2'] {
+  & body {
+    font: 500 15px/1.35 Hanken, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+    background: radial-gradient(circle, #0000003d 0 1px, #0000 1.3px) 0 0 / 9px 9px, linear-gradient(#a9a9a6, var(--seat) 26px);
+  }
+  & body { overflow: hidden auto; }
+  & #app { max-width: none; padding: 0; }
+  & .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Coastal Cloud, top to bottom: stitched dash, vent, ribbed birch that dips into a
+     tray under the screen, charcoal fabric with copper stitching, perforated seats.
+     overflow is clip, not hidden, so the dock and rail can stick to the window. */
+  & .cabin {
+    --edge: 34%;
+    display: grid; grid-template-rows: minmax(0, 1fr); height: 100dvh; min-height: 440px;
+    position: relative; padding: clamp(20px, 6vh, 58px) 44px clamp(34px, 7vh, 64px); overflow: clip; isolation: isolate;
+    background: linear-gradient(#58595b, var(--dash) 130px, #242527 var(--edge), var(--felt) var(--edge));
+  }
+  & .grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -4; }
+  & .seam { position: absolute; left: 0; right: 0; top: clamp(6px, 2.6vh, 26px); border-top: 2px dashed #1b1c1d; box-shadow: 0 2px 0 -1px #ffffff1c; }
+  & .vent {
+    position: absolute; left: 0; right: 0; top: calc(var(--edge) - 30px); height: 30px; z-index: -3; border-bottom: 3px solid #dcdcd8;
+    background: linear-gradient(#0b0c0d 0 9px, #8d9294 9px 11px, #3e4345 11px 14px, #0000 14px), repeating-linear-gradient(90deg, #070808 0 22px, #2a2c2d 22px 25px);
+  }
+  & .wood { position: absolute; inset: 0; z-index: -2; filter: drop-shadow(0 7px 7px #000a); }
+  & .birch { position: absolute; inset: 0; background: repeating-linear-gradient(#ffffff2e 0 1px, #0000 1px 3px, #00000017 3px 4px), linear-gradient(100deg, #a3a49f, #c6c7c2 30%, #b3b4af 55%, #cbccc7 80%, #aeafaa); }
+  & .stitch { position: absolute; left: 0; right: 0; bottom: 15px; height: 8px; border: dashed var(--copper); border-width: 1.5px 0; z-index: -3; }
+
+  & .display { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 1560px; margin: 0 auto; background: var(--bezel); border-radius: 40px; padding: 16px 16px 0; overflow: clip; box-shadow: 0 26px 40px -18px #22201c90; }
+  & .glass { display: grid; flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / 62px minmax(0, 1fr); gap: 12px; background: var(--screen); border-radius: 26px; padding: 12px 6px 12px 12px; }
+  /* Only what's inside the screen scrolls */
+  & .view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 12px; min-width: 0; }
+  & .withcar .view { grid-template-columns: 300px minmax(0, 1fr); }
+  & main { min-width: 0; overflow: hidden auto; border-radius: 18px 24px 24px 18px; padding-right: 6px; }
+  & main:focus-visible { outline: none; }
+  & main, & .view, & .carpanel { scrollbar-width: thin; scrollbar-color: var(--muted) #0000; overscroll-behavior: contain; }
+  & .choices.foot { display: none; }
+
+  & .setup { flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0 0 16px; overflow: hidden auto; background: var(--screen); border-radius: 26px; padding: 26px max(20px, calc(50% - 330px)) 30px; scrollbar-width: thin; scrollbar-color: var(--muted) #0000; }
+  & .setup h1 { font-size: 28px; letter-spacing: -0.02em; }
+  & .setup h2 { font-size: 20px; }
+  & .setup.first .ladder { height: 18px; }
+  & .setup button { background: var(--well); }
+  & .setup button.main { background: var(--ink); color: var(--on-ink); }
+  & .setup input { border: 1px solid var(--line); }
+  & .option { border-radius: 14px; }
+  & .problem { background: var(--amber); color: #17191b; border: 0; border-radius: 14px; }
+  & .rail { min-height: 0; overflow: hidden; background: #3a3e42; color: #fff; border-radius: 31px; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 18px 0 8px; font-size: 14px; text-align: center; }
+  & .rail b { font-weight: 650; line-height: 1.15; }
+  & .rail small { display: block; font-size: 12px; font-weight: 500; }
+  & .rail svg { flex: none; }
+  & .bars { display: block; width: 28px; margin: 0 auto 4px; }
+  & .bars.off { opacity: 0.35; }
+  & .bell { width: 30px; }
+  & .lock { margin-top: auto; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; }
+  & .lock.unlocked { background: var(--amber); }
+  & .lock svg { width: 24px; height: 24px; }
+
+  & .card { border-radius: 18px; }
+  & h2 { font-size: 16px; }
+  & .charts, & .over { gap: 12px; }
+  & .title { padding: 12px 20px; margin-bottom: 12px; }
+  & .title h2 { font-size: 24px; letter-spacing: -0.02em; }
+  & .notes { list-style: none; margin: 0 0 12px; padding: 12px 18px; background: var(--amber); border-radius: 14px; font-weight: 600; display: grid; gap: 4px; }
+  & .footnote { max-width: 80ch; }
+
+  & .carpanel { display: flex; flex-direction: column; gap: 6px; overflow: hidden auto; }
+  & .carpanel svg { flex: none; width: 100%; height: auto; margin: 6px 0; }
+  & .carpanel text { font: 600 50px Hanken, sans-serif; fill: var(--ink); }
+  & .plate { fill: var(--plate); }
+  & .zones { stroke: var(--surface); stroke-width: 8; }
+  & .signs { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+  & .part { fill: #0000; transition: fill 0.3s; }
+  & .part.ajar { fill: var(--amber); }
+  & .closures { text-align: center; }
+  & .carpanel .facts { margin-top: 10px; }
+
+  & .over { display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+  & .full { grid-column: 1 / -1; }
+  & .over .charts > :first-child { grid-column: auto; }
+  & th, & td { padding-left: 12px; }
+  & th:first-child, & td:first-child { padding-left: 0; }
+  & .range { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  & .ways b, & .ways li, & .trip { font-weight: 600; }
+  & .big { font-size: clamp(64px, 9vw, 116px); line-height: 0.86; font-weight: 560; letter-spacing: -0.045em; }
+  & .big span { font-size: 0.36em; letter-spacing: -0.02em; margin-left: 0.12em; }
+  & .gap { margin-bottom: 18px; }
+  & .under { display: flex; justify-content: space-between; margin-top: 10px; }
+  & .ladder { position: relative; height: 54px; background: repeating-linear-gradient(to right, var(--well) 0 3px, #0000 3px 6px); }
+  & .ladder i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(to right, var(--amber) 0 3px, #0000 3px 6px); }
+  & .ladder b { position: absolute; top: -4px; bottom: -4px; width: 7px; margin-left: -3px; border-radius: 3px; background: var(--ink); }
+  & .ladder u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--muted); }
+  & .tile { border-radius: 18px; padding: 14px 16px; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; background: var(--surface); }
+  & .tile strong { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  & .tile p { font-weight: 600; }
+  & .tile p span { display: block; font-weight: 500; }
+  & .tile.charge { background: #7bdc62; }
+  & .tile.heat { background: linear-gradient(#f26a42, #f79a6c); }
+  & .fuel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 18px; font-weight: 600; }
+  & .fuel .ladder, & .ways .ladder { height: 24px; }
+
+  & button { font-weight: 600; border: 0; background: var(--screen); border-radius: 10px; padding: 8px 14px; }
+  & button:hover { background: var(--well); }
+  & button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+  & button.open { background: none; padding: 0; border-radius: 3px; }
+  & input { background: var(--field); border-radius: 10px; padding: 7px 10px; }
+  & .pills { display: flex; gap: 2px; background: var(--screen); border-radius: 13px; padding: 3px; }
+  & :focus-visible { outline: 3px solid var(--series); }
+
+  & .halo { display: flex; align-items: center; gap: 12px; }
+  & .halo output { min-width: 62px; text-align: right; font-weight: 600; }
+  & .wheel {
+    width: 128px; height: 34px; border-radius: 10px; cursor: grab; touch-action: pan-y;
+    background: linear-gradient(90deg, #000c, #0000 30% 70%, #000c) 0 0 / 100% 100%, repeating-linear-gradient(90deg, #1a1c1e 0 4px, #5c6266 4px 6px, #2c3033 6px 9px) var(--turn, 0px) 0 / 9px 100%;
+    transition: background-position 0.28s cubic-bezier(0.2, 1.5, 0.5, 1);
+  }
+  & .wheel:active { cursor: grabbing; }
+
+  & .eq { display: flex; align-items: stretch; height: 190px; margin: 20px 0 22px; gap: clamp(2px, 1vw, 14px); }
+  & .eq > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  & .eq .col { position: relative; flex: 1; width: min(100%, 34px); background: repeating-linear-gradient(to top, var(--well) 0 3px, #0000 3px 6px); }
+  & .eq .col i { position: absolute; inset: auto 0 0; background: repeating-linear-gradient(to top, var(--amber) 0 3px, #0000 3px 6px); transition: height 0.35s ease-out; }
+  & .eq .col b { position: absolute; left: -2px; right: -2px; height: 6px; margin-bottom: -3px; border-radius: 3px; background: var(--ink); transition: bottom 0.35s ease-out; }
+  & .eq span { white-space: nowrap; font-size: 13px; min-height: 18px; }
+  & .eq span:first-child { font-weight: 600; }
+
+  /* The shared parts, given the same striped bars */
+  & .bands i { height: 24px; background: repeating-linear-gradient(to right, var(--well) 0 3px, #0000 3px 6px); }
+  & .bands b { position: relative; border-radius: 0; background: repeating-linear-gradient(to right, var(--amber) 0 3px, #0000 3px 6px); }
+  & .bands b::after { content: ''; position: absolute; right: -3px; top: -3px; bottom: -3px; width: 6px; border-radius: 3px; background: var(--ink); }
+  & .day { height: 40px; background: var(--well); border-radius: 9px; }
+  & .no_data { background: repeating-linear-gradient(135deg, #b9bdc0 0 3px, #0000 3px 7px); }
+  & .tip { border: 0; background: var(--ink); color: var(--on-ink); border-radius: 10px; }
+  & dt, & dd span { font-weight: 500; }
+
+  & .dock { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 9px 12px 11px; }
+  & .dock nav { grid-column: 2; display: flex; gap: 10px; }
+  & .dock nav button { position: relative; background: none; color: #c9cdd0; padding: 9px 18px; }
+  & .dock nav button:hover, & .dock nav button[aria-current] { color: #fff; }
+  & .dock nav button[aria-current]::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--amber); }
+  & .dock :focus-visible { outline-color: var(--amber); }
+  & .choices { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 14px; }
+  & .choices button { padding: 5px 10px; }
+  & .dock .choices .pills, & .dock .choices > button { background: #2a2d30; }
+  & .dock .choices button { color: #dfe2e4; background: none; }
+  & .dock .choices > button { background: #2a2d30; }
+  & .dock .choices button[aria-pressed='true'] { background: #e4e5e6; color: #17191b; }
+  & .sun svg { display: block; width: 20px; height: 20px; }
+  & .dial { justify-self: start; display: flex; align-items: center; gap: 9px; background: #2a2d30; color: #dfe2e4; border-radius: 14px; padding: 6px 16px; font-size: 14px; }
+  & .dial b { font-size: 19px; color: #fff; }
+  & .dial svg { width: 20px; }
+  & .dial.warming b { color: #ff5a55; }
+  & .dial.cooling b { color: #4fb8ff; }
+
+  @media (min-width: 1181px) { & .cabin-temp { display: none; } }
+  & .dock button { white-space: nowrap; }
+  @media (max-width: 1180px) { & .dock nav { gap: 0; } }
+  @media (max-width: 1180px) { & .dial { visibility: hidden; padding: 0; width: 0; } }
+  @media (max-width: 1000px) {
+    & .glass { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding-right: 12px; }
+    & .view, & .withcar .view { display: flex; flex-direction: column; overflow: hidden auto; border-radius: 18px; }
+    & .view > * { flex: none; }
+    & main { overflow: visible; padding: 0; }
+    & .rail { flex-direction: row; padding: 6px 8px 6px 20px; justify-content: space-between; text-align: left; }
+    & .lock { margin: 0; width: 42px; height: 42px; }
+    & .carpanel { order: 1; overflow: visible; }
+    & .carpanel svg { max-height: 420px; }
+    & .choices.foot { display: flex; order: 2; justify-content: center; padding: 20px 0 10px; }
+    & .bars { display: inline-block; width: 20px; margin: 0 5px 0 0; }
+  }
+  @media (max-width: 1000px) /* the dock has no room for the choices */ {
+    & .dock { display: block; }
+    & .dock nav { justify-content: center; }
+    & .dock .choices, & .dial { display: none; }
+  }
+  @media (max-width: 640px) {
+    & .cabin { padding: 22px 12px 26px; }
+    & .display { border-radius: 30px; padding: 8px 8px 0; }
+    & .glass { border-radius: 23px; padding: 8px; gap: 8px; }
+    & .charts, & .over { gap: 8px; }
+    & .over { grid-template-columns: 1fr 1fr; }
+    & .range { grid-column: 1 / -1; }
+    & .card { padding: 16px; }
+    & .tile strong { font-size: 27px; }
+    & .dock { padding: 9px 0 11px; }
+    & .dock nav { gap: 0; justify-content: space-between; }
+    & .dock nav button { padding: 11px 7px; font-size: 14px; white-space: nowrap; }
+    & .dock nav button[aria-current]::after { left: 7px; right: 7px; }
+    & .pills button { padding: 8px 10px; }
+    & .inner { max-width: min(100%, calc(100vw - 92px)); }
+    & .bands li { grid-template-columns: minmax(72px, 1fr) 1.3fr minmax(96px, auto); }
+  }
+  @media (prefers-reduced-motion: reduce) { & * { transition: none !important; } }
+}
