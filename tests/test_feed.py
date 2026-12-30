@@ -15,7 +15,7 @@ class Response:
     async def json(self):
         return {"data": {"currentUser": {"vehicles": [
             {"id": "other", "vehicle": {"model": "R1S"}},
-            {"id": "mine", "vehicle": {"model": "R2"}}]}}}
+            {"id": "mine", "name": "Skipper", "vehicle": {"model": "R2"}}]}}}
 
 
 class Client:
@@ -103,3 +103,40 @@ def test_errors_back_off(feed, monkeypatch):
     monkeypatch.setattr(Client, "error", RivianApiException("down"))
     assert run_briefly(feed, monkeypatch, 6) == [60, 120, 240, 480, 900, 900]
     assert feed.status == "reconnecting"
+
+
+def test_picks_up_a_new_name_without_dropping_the_feed(feed, monkeypatch):
+    client = Client()
+    assert asyncio.run(module.find_vehicle(client))["name"] == "Skipper"
+
+    class Done:
+        def done(self): return False
+
+    class Alive(Client):
+        looks = 0
+
+        def __init__(self, **_):
+            self._ws_monitor = type("M", (), {"monitor": Done()})()
+
+        async def get_user_information(self):
+            Alive.looks += 1
+            if Alive.looks == 3:
+                raise RivianUnauthenticated("busy")
+            answer = await Response().json()
+            answer["data"]["currentUser"]["vehicles"][1]["name"] = f"Name {Alive.looks}"
+            return type("R", (), {"json": lambda self: asyncio.sleep(0, answer)})()
+
+    monkeypatch.setattr(module, "Rivian", Alive)
+    monkeypatch.setattr(module, "RENAME_CHECK", -1)
+    seen = []
+
+    async def sleep(_):
+        seen.append((feed.name, feed.status))
+        if len(seen) == 4:
+            raise asyncio.CancelledError
+
+    real = asyncio.sleep
+    monkeypatch.setattr(module.asyncio, "sleep", lambda s, *a: real(s, *a) if a else sleep(s))
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(feed.run())
+    assert seen == [("Name 1", "logging"), ("Name 2", "logging"), ("Name 2", "logging"), ("Name 4", "logging")]

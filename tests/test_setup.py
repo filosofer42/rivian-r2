@@ -183,3 +183,14 @@ def test_finding_places(monkeypatch):
     assert asyncio.run(weather.find_place("Aurora"))["name"] == "Aurora, Illinois"
     asyncio.run(weather.find_place("80010-1234"))
     assert asked[0] == {"name": "Aurora", "count": "10"} and asked[2] == {"name": "80010", "count": "10", "countryCode": "US"}
+
+
+def test_the_cars_name(page):
+    name = lambda: page.get("/api/dashboard").json()["name"]
+    assert name() is None
+    page.feed.name = "Skipper"
+    assert name() == "Skipper" and page.get("/api/setup").json()["name"] == "Skipper"
+    page.post("/api/setup/settings", json={"car_name": " Rio Grande "})
+    assert name() == "Rio Grande" and page.get("/api/setup").json()["settings"]["car_name"] == "Rio Grande"
+    page.post("/api/setup/settings", json={"car_name": "  "})
+    assert name() == "Skipper"

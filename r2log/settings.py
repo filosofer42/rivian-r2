@@ -20,6 +20,7 @@ class Position(BaseModel):
 
 
 class Settings(BaseModel):
+    car_name: str | None = Field(None, max_length=30)  # instead of the Rivian app's
     price: float | None = Field(None, ge=0, le=5)
     gas_price: float | None = Field(None, gt=0, le=50)
     cars: list[Car] = Field([], max_length=4)
@@ -41,6 +42,7 @@ def weather_mode(config: dict) -> str:
 def shown(config: dict, gas_price: float | None) -> dict:
     """What the setup page starts from. The area is only named, never located."""
     return {
+        "car_name": config.get("car_name"),
         "price": config.get("home_price_per_kwh"),
         "gas_price": gas_price,
         "cars": config.get("gas_cars") or [],
@@ -53,6 +55,7 @@ def merge(config: dict, new: Settings, place: dict | None, today: str | None = N
     """Keeps everything the page doesn't cover, and earlier gas prices."""
     today = today or date.today().isoformat()
     out = {"currency": "USD", "charging_efficiency": 0.9, **config}
+    out["car_name"] = (new.car_name or "").strip() or None
     out["home_price_per_kwh"] = new.price
     out["gas_cars"] = [c.model_dump() for c in new.cars]
     out["weather"] = False if new.weather == "off" else new.weather

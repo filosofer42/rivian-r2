@@ -36,8 +36,8 @@ const specs = computed(() => [
 
 <template>
   <section class="card carpanel" aria-label="Your car">
-    <h2>{{ activity[0] }}</h2>
-    <p class="muted">{{ activity[1] || 'Ready to drive' }}</p>
+    <h2>{{ data.name || activity[0] }}</h2>
+    <p class="muted">{{ data.name ? activity[0] + (activity[1] ? `, ${activity[1][0].toLowerCase()}${activity[1].slice(1)}` : '') : activity[1] || 'Ready to drive' }}</p>
     <svg viewBox="0 0 1000 1390" role="img" :aria-label="`The car from above. ${closures}.`">
       <defs>
         <clipPath id="body"><path d="M300 560V310C300 215 372 168 500 168S700 215 700 310V1000C700 1080 682 1140 652 1172Q500 1208 348 1172C318 1140 300 1080 300 1000z" /></clipPath>

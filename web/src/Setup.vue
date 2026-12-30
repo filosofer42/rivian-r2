@@ -22,12 +22,13 @@ const account = reactive({ email: '', password: '', code: '' })
 const stage = ref(props.state.waiting_for_code ? 'code' : props.state.signed_in ? 'in' : 'login')
 const saved = props.state.settings
 const form = reactive({
+  car_name: saved.car_name ?? '',
   price: saved.price, gas_price: saved.gas_price, compare: saved.cars.length ? true : props.first ? null : false,
   cars: saved.cars.length ? saved.cars.map((c) => ({ ...c })) : [{ name: '', mpg: null }],
   weather: saved.weather, area: '', found: saved.area, position: null,
 })
 const car = computed(() => {
-  if (live.value.status === 'logging') return `Connected to your ${live.value.vehicle}.`
+  if (live.value.status === 'logging') return live.value.name ? `Connected to ${live.value.name}, your ${live.value.vehicle}.` : `Connected to your ${live.value.vehicle}.`
   if (live.value.status === 'reconnecting') return "You're signed in, but Rivian isn't answering right now. It keeps trying by itself, so you can carry on."
   return 'Signed in. Finding your car…'
 })
@@ -100,6 +101,7 @@ const save = () => run('save', async () => {
   for (const i of [1, 2, 3]) { const wrong = check(i); if (wrong) throw new Error(wrong) }
   if (form.weather === 'area' && !form.found) form.found = (await send('/api/setup/area', { area: form.area.trim() })).name
   await send('/api/setup/settings', {
+    car_name: form.car_name.trim() || null,
     price: number(form.price), gas_price: number(form.gas_price), weather: form.weather,
     cars: form.compare ? form.cars.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), mpg: number(c.mpg) })) : [],
     area: form.area.trim() || null, position: form.position,
@@ -165,6 +167,12 @@ const next = computed(() => {
       </section>
 
       <form @submit.prevent="submit" @input="error = ''">
+        <section v-if="!first" class="card">
+          <h2>Your car's name</h2>
+          <label>Name<input v-model="form.car_name" maxlength="30" autocomplete="off" :placeholder="live.name || ''" /></label>
+          <p class="muted small">{{ demo ? 'Shown on the dashboard.' : 'Leave this empty to use the name from the Rivian app. A name you type here only changes this dashboard.' }}</p>
+        </section>
+
         <section v-if="shows(1)" class="card">
           <h2 tabindex="-1">{{ STEPS[1] }}</h2>
           <p>Used for charging at home. To find it, divide your bill's total by the kWh you used.</p>

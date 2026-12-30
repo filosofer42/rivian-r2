@@ -1,4 +1,5 @@
 {
+  "car_name": null,
   "home_price_per_kwh": null,
   "currency": "USD",
   "charging_efficiency": 0.8,

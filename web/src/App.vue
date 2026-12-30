@@ -125,7 +125,7 @@ const compared = computed(() => data.value.gas_cars.filter((c) => c.drives))
   />
   <template v-else>
     <header>
-      <h1>R2 log</h1>
+      <h1>{{ data.name || 'R2 log' }}</h1>
       <div class="status small">
         <i class="dot" :class="status[0]" />
         <span>{{ status[1] }}</span>

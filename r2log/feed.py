@@ -50,8 +50,20 @@ TOPICS = [
 ]
 
 
+RENAME_CHECK = 6 * 3600  # seconds between looks for a new name in the Rivian app
+
+
 def now_ms() -> int:
     return int(time.time() * 1000)
+
+
+async def find_vehicle(client: Rivian) -> dict:
+    response = await client.get_user_information()
+    user = ((await response.json()).get("data") or {}).get("currentUser") or {}
+    vehicles = user.get("vehicles") or []
+    if not vehicles:
+        raise RivianApiException("no vehicle on this account")
+    return next((v for v in vehicles if "R2" in str((v.get("vehicle") or {}).get("model"))), vehicles[0])
 
 
 def session_version() -> int | None:
@@ -65,6 +77,7 @@ class Feed:
         self.status = "starting"
         self.detail = ""
         self.vehicle: str | None = None  # model, once connected
+        self.name: str | None = None  # from the Rivian app
         self.last_message: int | None = None  # when the vehicle sent its latest
 
     def on_message(self, message: dict) -> None:
@@ -115,15 +128,8 @@ class Feed:
         if not SESSION.exists():
             raise RivianUnauthenticated("not logged in")
         async with Rivian(request_timeout=30, **json.loads(SESSION.read_text())) as client:
-            response = await client.get_user_information()
-            user = ((await response.json()).get("data") or {}).get("currentUser") or {}
-            vehicles = user.get("vehicles") or []
-            if not vehicles:
-                raise RivianApiException("no vehicle on this account")
-            vehicle = next(
-                (v for v in vehicles if "R2" in str((v.get("vehicle") or {}).get("model"))),
-                vehicles[0],
-            )
+            vehicle = await find_vehicle(client)
+            self.name, named = vehicle.get("name") or None, time.monotonic()
             self.vehicle = str((vehicle.get("vehicle") or {}).get("model") or "Rivian")
             self.tracker.connected(now_ms())
             unsubscribe = await client.subscribe_for_parallax_messages(
@@ -145,3 +151,9 @@ class Feed:
                 monitor = client._ws_monitor
                 if monitor is None or monitor.monitor is None or monitor.monitor.done():
                     raise RivianApiException("the live feed stopped")
+                if time.monotonic() - named > RENAME_CHECK:
+                    named = time.monotonic()
+                    try:
+                        self.name = (await find_vehicle(client)).get("name") or None
+                    except Exception as err:  # only a name, so never worth dropping the feed for
+                        log.info("Couldn't check the car's name (%s)", type(err).__name__)
